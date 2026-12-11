@@ -24,7 +24,8 @@ function setCluster() {
   const c = $("cluster").value;
   $("rpc").value = x.RPCS[c];
   $("program").value = x.PROGRAMS[c] ?? "";
-  $("program").placeholder = x.PROGRAMS[c] ? "" : "publicado al lanzar / published at launch";
+  $("program").placeholder = x.PROGRAMS[c] ? "" : "Se publica al lanzar";
+  $("netbadge").hidden = c !== "devnet";
 }
 $("cluster").addEventListener("change", setCluster);
 setCluster();
@@ -44,6 +45,8 @@ $("find").addEventListener("click", async () => {
   out.textContent = "";
   $("send").disabled = true;
   found = null;
+  $("send").classList.remove("primary");
+  $("find").classList.add("primary");
   try {
     const s = await signer();
     const r = x.rpc($("rpc").value.trim());
@@ -66,6 +69,8 @@ $("find").addEventListener("click", async () => {
     }
     found = { signer: s, wallet: wallets[0] };
     $("send").disabled = false;
+    $("send").classList.add("primary");
+    $("find").classList.remove("primary");
   } catch (e) {
     log(e.message, "err");
   }

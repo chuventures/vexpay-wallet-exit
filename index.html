@@ -2,59 +2,121 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#6c5ceb">
 <title>Salida de tu billetera VEX Pay (Solana)</title>
 <style>
-  :root { color-scheme: light dark; --b: #6c5ceb; --m: #6b7280; --e: #b91c1c; --ok: #047857; }
-  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 44rem; margin: 0 auto; padding: 1.25rem; }
-  h1 { font-size: 1.5rem; margin: .5rem 0 1rem; }
-  h2 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
-  .lead { font-size: 1.15rem; font-weight: 600; border-left: 4px solid var(--b); padding: .5rem .75rem; }
-  .en, .muted { color: var(--m); }
-  label { display: block; font-weight: 600; margin: 1rem 0 .25rem; }
-  input, textarea, select { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: .6rem; border: 1px solid #9ca3af; border-radius: .5rem; }
-  textarea { min-height: 5.5rem; font-family: ui-monospace, monospace; }
-  button { font: inherit; font-weight: 600; min-height: 44px; padding: .6rem 1.1rem; margin: 1rem .5rem 0 0; border: 0; border-radius: .5rem; background: var(--b); color: #fff; cursor: pointer; }
-  button[disabled] { opacity: .5; cursor: default; }
-  .row { display: flex; gap: .5rem; } .row > * { flex: 1; }
-  pre { white-space: pre-wrap; word-break: break-all; background: rgba(127,127,127,.12); padding: .75rem; border-radius: .5rem; font-size: .85rem; }
-  .err { color: var(--e); } .ok { color: var(--ok); }
-  a { color: var(--b); }
+  :root {
+    color-scheme: light dark;
+    --brand: #6c5ceb; --brand-ink: #5546d6;
+    --bg: #f7f7fb; --card: #ffffff; --ink: #14131a; --muted: #5b5a66; --edge: #e3e2ea; --field: #ffffff;
+    --err: #b91c1c; --err-bg: #fdecec; --ok: #047857; --warn-bg: #fff7e6; --warn-edge: #f2c46d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --brand: #8b7ff5; --brand-ink: #a59bf8;
+      --bg: #0e0d13; --card: #17161f; --ink: #f3f2f8; --muted: #b3b1c2; --edge: #2c2a38; --field: #0e0d13;
+      --err: #f87171; --err-bg: #2a1215; --ok: #34d399; --warn-bg: #241c0b; --warn-edge: #7a5a1c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: max(1rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
+  }
+  main { max-width: 40rem; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: .6rem; margin: .5rem 0 1.25rem; }
+  .mark { width: 2.25rem; height: 2.25rem; border-radius: .6rem; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: .95rem; flex: none; }
+  h1 { font-size: 1.35rem; line-height: 1.25; margin: 0; }
+  h1 small { display: block; font-size: .85rem; font-weight: 500; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 1rem; padding: 1.1rem; margin: 0 0 1rem; }
+  .step { display: flex; align-items: center; gap: .6rem; margin: 0 0 .75rem; font-size: 1.05rem; }
+  .num { width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: .9rem; font-weight: 700; flex: none; }
+  p { margin: .5rem 0; }
+  .muted { color: var(--muted); font-size: .92rem; }
+  .warn { background: var(--warn-bg); border: 1px solid var(--warn-edge); border-radius: .75rem; padding: .75rem .9rem; font-weight: 600; }
+  .test { display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--brand-ink); border: 1px solid currentColor; border-radius: 999px; padding: .05rem .55rem; margin-left: .25rem; vertical-align: middle; }
+  label { display: block; font-weight: 600; margin: .9rem 0 .35rem; }
+  .hint { display: block; font-weight: 400; color: var(--muted); font-size: .88rem; }
+  input, textarea, select {
+    width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--field);
+    padding: .7rem .8rem; border: 1px solid var(--edge); border-radius: .65rem; min-height: 44px;
+  }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
+  textarea { min-height: 6.5rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; resize: vertical; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+  details { margin-top: .9rem; }
+  summary { cursor: pointer; color: var(--brand-ink); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  .actions { display: grid; gap: .6rem; margin-top: 1.1rem; }
+  button {
+    font: inherit; font-weight: 700; min-height: 48px; width: 100%; padding: .7rem 1rem;
+    border-radius: .75rem; cursor: pointer; border: 1px solid var(--brand); background: transparent; color: var(--brand-ink);
+  }
+  button.primary { background: #6c5ceb; border-color: #6c5ceb; color: #fff; }
+  button[disabled] { opacity: .45; cursor: default; }
+  #out:empty { display: none; }
+  #out { margin-top: 1rem; background: var(--field); border: 1px solid var(--edge); border-radius: .75rem; padding: .8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
+  #out .err { color: var(--err); } #out .ok { color: var(--ok); font-weight: 700; }
+  a { color: var(--brand-ink); }
+  footer { color: var(--muted); font-size: .85rem; text-align: center; margin-top: 1.5rem; }
+  .en { color: var(--muted); font-size: .9rem; }
 </style>
 </head>
 <body>
-<h1>Salida de tu billetera VEX Pay (Solana)</h1>
-<p class="lead">Importa tus 12 palabras en Phantom.<br><span class="en">Import your 12 words into Phantom.</span></p>
-<p>Así tienes tu clave de respaldo en una billetera que ya conoces. Phantom no conoce el programa de la billetera VEX Pay, por eso esta página existe: con esas mismas 12 palabras envía todo lo que tiene tu billetera VEX Pay (USDT, USDC y SOL) a tu cuenta de Phantom, sin VEX Pay. La clave de respaldo paga sus propias comisiones (unos 0,000005 SOL por envío, y unos 0,002 SOL por cada cuenta de token que tu destino aún no tenga).</p>
-<p class="en">That gives you your backup key in a wallet you already know. Phantom doesn't know the VEX Pay wallet program, so this page sends everything your VEX Pay wallet holds (USDT, USDC and SOL) to your Phantom account with those same 12 words, without VEX Pay. The backup key pays its own fees.</p>
-<p class="muted">Esta página no tiene servidor: corre en tu navegador, no envía tus palabras a ningún sitio y solo habla con el nodo de Solana que elijas. Puedes descargarla y abrirla sin conexión a VEX Pay. Código abierto: <code>packages/vexpay/wallet-program/exit/</code>. VEX Pay nunca te pedirá tus 12 palabras.</p>
+<main>
+<header>
+  <div class="mark" aria-hidden="true">VEX</div>
+  <h1>Saca tu dinero de tu billetera VEX Pay<small>Solana · sin VEX Pay · Leave your VEX Pay wallet</small></h1>
+</header>
 
-<h2>1. Red / Network</h2>
-<div class="row">
-  <div><label for="cluster">Red</label>
-    <select id="cluster"><option value="devnet">devnet (pruebas)</option><option value="mainnet-beta">mainnet-beta</option></select></div>
-  <div><label for="program">Programa de la billetera / Wallet program</label><input id="program" autocomplete="off" spellcheck="false"></div>
-</div>
-<label for="rpc">Nodo RPC / RPC URL</label>
-<input id="rpc" autocomplete="off" spellcheck="false">
+<section class="card">
+  <p>Con tus <strong>12 palabras de recuperación</strong> esta página envía todo lo que tiene tu billetera VEX Pay en Solana (USDT, USDC y SOL) a una dirección tuya, por ejemplo tu cuenta de Phantom. Funciona aunque VEX Pay no esté disponible.</p>
+  <p class="warn">VEX Pay nunca te pedirá tus 12 palabras. Escríbelas solo aquí, nunca en un chat ni en un formulario.</p>
+  <details>
+    <summary>¿Es seguro? · Is this safe?</summary>
+    <p class="muted">La página no tiene servidor: corre en tu navegador, tus palabras no salen de tu teléfono o computadora, y solo habla con el nodo de Solana de abajo. La comisión de la red la pagas tú (unos 0,000005 SOL por envío y unos 0,002 SOL por cada cuenta de token nueva en el destino), así que tu clave de respaldo necesita un poco de SOL. Código abierto: <a href="https://github.com/chuventures/vexpay-wallet-exit" rel="noopener noreferrer">github.com/chuventures/vexpay-wallet-exit</a>.</p>
+    <p class="en">No server: it runs in your browser, your words never leave your device, and it only talks to the Solana node below. You pay the network fee from your backup key. Open source on GitHub.</p>
+  </details>
+</section>
 
-<h2>2. Tu clave de respaldo / Your backup key</h2>
-<label for="phrase">Tus 12 palabras (en inglés, separadas por espacios) / Your 12 words</label>
-<textarea id="phrase" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-<p class="muted">O una clave exportada de Phantom ("Exportar clave privada") o un archivo de solana-keygen: pégala aquí en lugar de las palabras. / Or paste a raw key instead.</p>
+<section class="card">
+  <div class="step"><span class="num">1</span><strong>Tus 12 palabras</strong></div>
+  <label for="phrase">Escríbelas en inglés, separadas por espacios<span class="hint">O pega una clave privada exportada de Phantom.</span></label>
+  <textarea id="phrase" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="word word word …"></textarea>
+</section>
 
-<h2>3. Destino / Destination</h2>
-<label for="to">Tu dirección de Solana (por ejemplo tu cuenta de Phantom) / Your Solana address</label>
-<input id="to" autocomplete="off" spellcheck="false">
-<label for="wallet">Billetera VEX Pay (opcional: se busca sola) / VEX Pay wallet (optional)</label>
-<input id="wallet" autocomplete="off" spellcheck="false">
+<section class="card">
+  <div class="step"><span class="num">2</span><strong>A dónde envías el dinero</strong></div>
+  <label for="to">Tu dirección de Solana<span class="hint">Por ejemplo tu cuenta de Phantom: en Phantom, toca el nombre de tu cuenta para copiarla.</span></label>
+  <input id="to" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dirección de Solana">
 
-<button id="find">Buscar mi billetera / Find my wallet</button>
-<button id="send" disabled>Enviar todo / Send everything</button>
-<pre id="out" aria-live="polite"></pre>
+  <details>
+    <summary>Opciones avanzadas</summary>
+    <label for="cluster">Red</label>
+    <select id="cluster"><option value="devnet">Devnet (pruebas)</option><option value="mainnet-beta">Mainnet</option></select>
+    <label for="program">Programa de la billetera</label>
+    <input id="program" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="rpc">Nodo de Solana (RPC)</label>
+    <input id="rpc" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="wallet">Billetera VEX Pay<span class="hint">Opcional: se busca sola con tus palabras.</span></label>
+    <input id="wallet" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false">
+  </details>
+</section>
 
+<section class="card">
+  <div class="step"><span class="num">3</span><strong>Revisa y envía</strong><span class="test" id="netbadge">Pruebas</span></div>
+  <div class="actions">
+    <button id="find" class="primary">Buscar mi billetera</button>
+    <button id="send" disabled>Enviar todo</button>
+  </div>
+  <div id="out" aria-live="polite"></div>
+</section>
+
+<footer>Herramienta de código abierto (MIT) · <a href="https://github.com/chuventures/vexpay-wallet-exit" rel="noopener noreferrer">Código</a></footer>
+</main>
 <script type="module" src="./page.js"></script>
 </body>
 </html>
