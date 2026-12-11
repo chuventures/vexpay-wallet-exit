@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Salida de tu billetera VEX Pay (Solana)</title>
+<style>
+  :root { color-scheme: light dark; --b: #6c5ceb; --m: #6b7280; --e: #b91c1c; --ok: #047857; }
+  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 44rem; margin: 0 auto; padding: 1.25rem; }
+  h1 { font-size: 1.5rem; margin: .5rem 0 1rem; }
+  h2 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
+  .lead { font-size: 1.15rem; font-weight: 600; border-left: 4px solid var(--b); padding: .5rem .75rem; }
+  .en, .muted { color: var(--m); }
+  label { display: block; font-weight: 600; margin: 1rem 0 .25rem; }
+  input, textarea, select { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: .6rem; border: 1px solid #9ca3af; border-radius: .5rem; }
+  textarea { min-height: 5.5rem; font-family: ui-monospace, monospace; }
+  button { font: inherit; font-weight: 600; min-height: 44px; padding: .6rem 1.1rem; margin: 1rem .5rem 0 0; border: 0; border-radius: .5rem; background: var(--b); color: #fff; cursor: pointer; }
+  button[disabled] { opacity: .5; cursor: default; }
+  .row { display: flex; gap: .5rem; } .row > * { flex: 1; }
+  pre { white-space: pre-wrap; word-break: break-all; background: rgba(127,127,127,.12); padding: .75rem; border-radius: .5rem; font-size: .85rem; }
+  .err { color: var(--e); } .ok { color: var(--ok); }
+  a { color: var(--b); }
+</style>
+</head>
+<body>
+<h1>Salida de tu billetera VEX Pay (Solana)</h1>
+<p class="lead">Importa tus 12 palabras en Phantom.<br><span class="en">Import your 12 words into Phantom.</span></p>
+<p>Así tienes tu clave de respaldo en una billetera que ya conoces. Phantom no conoce el programa de la billetera VEX Pay, por eso esta página existe: con esas mismas 12 palabras envía todo lo que tiene tu billetera VEX Pay (USDT, USDC y SOL) a tu cuenta de Phantom, sin VEX Pay. La clave de respaldo paga sus propias comisiones (unos 0,000005 SOL por envío, y unos 0,002 SOL por cada cuenta de token que tu destino aún no tenga).</p>
+<p class="en">That gives you your backup key in a wallet you already know. Phantom doesn't know the VEX Pay wallet program, so this page sends everything your VEX Pay wallet holds (USDT, USDC and SOL) to your Phantom account with those same 12 words, without VEX Pay. The backup key pays its own fees.</p>
+<p class="muted">Esta página no tiene servidor: corre en tu navegador, no envía tus palabras a ningún sitio y solo habla con el nodo de Solana que elijas. Puedes descargarla y abrirla sin conexión a VEX Pay. Código abierto: <code>packages/vexpay/wallet-program/exit/</code>. VEX Pay nunca te pedirá tus 12 palabras.</p>
+
+<h2>1. Red / Network</h2>
+<div class="row">
+  <div><label for="cluster">Red</label>
+    <select id="cluster"><option value="devnet">devnet (pruebas)</option><option value="mainnet-beta">mainnet-beta</option></select></div>
+  <div><label for="program">Programa de la billetera / Wallet program</label><input id="program" autocomplete="off" spellcheck="false"></div>
+</div>
+<label for="rpc">Nodo RPC / RPC URL</label>
+<input id="rpc" autocomplete="off" spellcheck="false">
+
+<h2>2. Tu clave de respaldo / Your backup key</h2>
+<label for="phrase">Tus 12 palabras (en inglés, separadas por espacios) / Your 12 words</label>
+<textarea id="phrase" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+<p class="muted">O una clave exportada de Phantom ("Exportar clave privada") o un archivo de solana-keygen: pégala aquí en lugar de las palabras. / Or paste a raw key instead.</p>
+
+<h2>3. Destino / Destination</h2>
+<label for="to">Tu dirección de Solana (por ejemplo tu cuenta de Phantom) / Your Solana address</label>
+<input id="to" autocomplete="off" spellcheck="false">
+<label for="wallet">Billetera VEX Pay (opcional: se busca sola) / VEX Pay wallet (optional)</label>
+<input id="wallet" autocomplete="off" spellcheck="false">
+
+<button id="find">Buscar mi billetera / Find my wallet</button>
+<button id="send" disabled>Enviar todo / Send everything</button>
+<pre id="out" aria-live="polite"></pre>
+
+<script type="module" src="./page.js"></script>
+</body>
+</html>
